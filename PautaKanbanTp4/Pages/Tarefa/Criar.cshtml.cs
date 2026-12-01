@@ -1,0 +1,74 @@
+using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using PautaKanbanTp4.Model;
+using PautaKanbanTp4.Services;
+
+namespace PautaKanbanTp4.Pages.Tarefa;
+
+public class CriarModel : PageModel
+{
+    [BindProperty] public InputModel Input { get; set; } = new();
+    public List<Model.Usuario> Usuarios => _usuarioService.ListarUsuarios();
+    
+    private readonly PautaService _pautaService;
+    private readonly UsuarioService _usuarioService;
+    
+    public CriarModel(PautaService pautaService, UsuarioService usuarioService)
+    {
+        _pautaService = pautaService;
+        _usuarioService = usuarioService;
+    }
+    
+    public void OnGet()
+    {
+        
+        Input.PrazoEntrega = DateTime.Now;
+    }
+    
+    public class InputModel
+    {
+        [Required(ErrorMessage = "Informe o título.")]
+        [Display(Name = "Título")]
+        public string Titulo { get; set; } = "";
+
+        [Required(ErrorMessage = "Informe o cliente.")]
+        [Display(Name = "Cliente")]
+        public string Cliente { get; set; } = "";
+
+        [Display(Name = "Briefing")]
+        public string? Briefing { get; set; }
+
+        [Required(ErrorMessage = "Informe o prazo de entrega.")]
+        [DataType(DataType.Date)]
+        [Display(Name = "Prazo de entrega")]
+        public DateTime PrazoEntrega { get; set; }
+        
+        [Display(Name = "Prioridade")]
+        public PrioridadeTarefa? Prioridade  { get; set; }
+        
+        [Display(Name = "Responsável")]
+        public int? ResponsavelId  { get; set; }
+    }
+
+    public IActionResult OnPost()
+    {
+        if (!ModelState.IsValid)
+        {
+            return Page();
+        }
+        
+        bool criado = _pautaService.CriarTarefa(
+            Input.Titulo, Input.Cliente, Input.Briefing ?? "", Input.PrazoEntrega, Input.Prioridade, Input.ResponsavelId);
+        
+        if (!criado)
+        {
+            ModelState.AddModelError("Input.PrazoEntrega", "O prazo não pode ser anterior à data atual.");
+            return Page();
+        }
+
+        TempData["Mensagem"] = "Tarefa criada com sucesso!";
+        TempData["MensagemTipo"] = "success";
+        return RedirectToPage("/Index");
+    }
+}
