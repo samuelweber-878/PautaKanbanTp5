@@ -31,14 +31,22 @@ public class CriarModel : PageModel
         public string? Email { get; set; }
     }
 
-    public IActionResult OnPost()
+    public async Task<IActionResult> OnPostAsync()
     {
         if (!ModelState.IsValid)
         {
             return Page();
         }
-        
-        bool criar = _usuarioService.CriarUsuario(Input.Nome, Input.Email);
+
+        try
+        {
+            await _usuarioService.CriarUsuarioAsync(Input.Nome, Input.Email);
+        }
+        catch (NomeUsuarioInvalido ex)
+        {
+            ModelState.AddModelError("Input.Nome", ex.Message);
+            return Page();
+        }
 
         TempData["Mensagem"] = "Usuário criado com sucesso!";
         TempData["MensagemTipo"] = "success";

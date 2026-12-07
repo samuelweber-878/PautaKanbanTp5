@@ -15,9 +15,9 @@ public class DetalhesModel : PageModel
         _pautaService = pautaService;
     }
     
-    public IActionResult OnGet(int id)
+    public async Task<IActionResult> OnGetAsync(int id)
     {
-        Tarefa = _pautaService.BuscarTarefa(id);
+        Tarefa = await _pautaService.BuscarTarefaAsync(id);
         if (Tarefa == null)
         {
             return RedirectToPage("/Index");
@@ -40,19 +40,18 @@ public class DetalhesModel : PageModel
         return _pautaService.GerarCorPrioridade(prioridade);
     }
 
-    public IActionResult OnPostExcluir(int id)
+    public async Task<IActionResult> OnPostExcluirAsync(int id)
     {
-        bool excluido = _pautaService.ExcluirTarefa(id);
-
-        if (!excluido)
+        try
         {
-            TempData["Mensagem"] = "Tarefa não encontrada.";
-            TempData["MensagemTipo"] = "danger";
-        }
-        else
-        {
+            await _pautaService.ExcluirTarefaAsync(id);
             TempData["Mensagem"] = "Tarefa excluída.";
             TempData["MensagemTipo"] = "success";
+        }
+        catch (ErroNegocio ex)
+        {
+            TempData["Mensagem"] = ex.Message;
+            TempData["MensagemTipo"] = "danger";
         }
 
         return RedirectToPage("/Index");

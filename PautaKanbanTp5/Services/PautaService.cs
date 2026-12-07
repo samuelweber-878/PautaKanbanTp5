@@ -63,41 +63,41 @@ public class PautaService
         return true;
     }
     
-    public bool CriarTarefa(
+    public async Task CriarTarefaAsync(
         string titulo, string cliente, string briefing, DateTime prazoEntrega, PrioridadeTarefa? prioridade, int? responsavelId)
     {
         if (!ValidarPrazo(prazoEntrega))
         {
-            return false;
+            throw new PrazoInvalido();
         }
 
         Tarefa tarefa = new Tarefa(titulo, cliente, briefing, prazoEntrega, prioridade, responsavelId);
-        _context.Tarefas.Add(tarefa);
-        _context.SaveChanges();
-        return true;
+        await _context.Tarefas.AddAsync(tarefa);
+        await _context.SaveChangesAsync();
     }
     
-    public List<Tarefa> MontarColuna(EtapaTarefa etapa)
+    public async Task<List<Model.Tarefa>> ListarTarefasAsync()
     {
-        return _context.Tarefas
+        List<Model.Tarefa> tarefas = await _context.Tarefas
             .Include(t => t.Responsavel)
-            .Where(t => t.Etapa == etapa)
-            .ToList()
+            .ToListAsync();
+
+        return tarefas
             .OrderBy(t => t.PrazoEntrega)
             .ThenByDescending(t => t.Prioridade)
             .ToList();
     }
     
-    public Tarefa? BuscarTarefa(int id)
+    public async Task<Tarefa?> BuscarTarefaAsync(int id)
     {
-        return _context.Tarefas
+        return await _context.Tarefas
             .Include(t => t.Responsavel)
-            .FirstOrDefault(t => t.Id == id);
+            .FirstOrDefaultAsync(t => t.Id == id);
     }
     
-    public void EditarTarefa(int id, string titulo, string cliente, string briefing, DateTime prazoEntrega, PrioridadeTarefa? prioridade, int? responsavelId)
+    public async Task EditarTarefaAsync(int id, string titulo, string cliente, string briefing, DateTime prazoEntrega, PrioridadeTarefa? prioridade, int? responsavelId)
     {
-        Tarefa? tarefa = BuscarTarefa(id);
+        Tarefa? tarefa = await BuscarTarefaAsync(id);
 
         if (tarefa == null)
         {
@@ -109,34 +109,32 @@ public class PautaService
         }
 
         tarefa.Editar(titulo, cliente, briefing, prazoEntrega, prioridade, responsavelId);
-        _context.SaveChanges();
+        await _context.SaveChangesAsync();
     }
     
-    public bool MoverTarefa(int id, EtapaTarefa novaEtapa)
+    public async Task MoverTarefaAsync(int id, EtapaTarefa novaEtapa)
     {
-        Tarefa? tarefa = BuscarTarefa(id);
+        Tarefa? tarefa = await BuscarTarefaAsync(id);
 
         if (tarefa == null)
         {
-            return false;
+            throw new TarefaNaoEncontrada();
         }
 
         tarefa.MoverPara(novaEtapa);
-        _context.SaveChanges();
-        return true;
+        await _context.SaveChangesAsync();
     }
     
-    public bool ExcluirTarefa(int id)
+    public async Task ExcluirTarefaAsync(int id)
     {
-        Tarefa? tarefa = BuscarTarefa(id);
+        Tarefa? tarefa = await BuscarTarefaAsync(id);
 
         if (tarefa == null)
         {
-            return false;
+            throw new TarefaNaoEncontrada();
         }
 
         _context.Tarefas.Remove(tarefa);
-        _context.SaveChanges();
-        return true;
+        await _context.SaveChangesAsync();
     }
 }

@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using PautaKanbanTp5.Data;
 using PautaKanbanTp5.Model;
 
@@ -12,40 +13,39 @@ public class UsuarioService
         _context = context;
     }
 
-    public List<Usuario> ListarUsuarios()
+    public async Task<List<Usuario>> ListarUsuariosAsync()
     {
-        return _context.Usuarios.ToList();
+        return await _context.Usuarios.ToListAsync();
     }
 
-    public bool CriarUsuario(string nome, string? email)
+    public async Task CriarUsuarioAsync(string nome, string? email)
     {
         if (string.IsNullOrWhiteSpace(nome))
         {
-            return false;
+            throw new NomeUsuarioInvalido();
         }
         
         Usuario usuario = new Usuario(nome.Trim(), email?.Trim());
-        _context.Add(usuario);
-        _context.SaveChanges();
-        return true;
+        await _context.AddAsync(usuario);
+        await _context.SaveChangesAsync();
     }
-    public Usuario? BuscarUsuario(int id)
+    public async Task<Usuario?> BuscarUsuarioAsync(int id)
     {
-        return _context.Usuarios.Find(id);
+        return await _context.Usuarios.FindAsync(id);
     }
     
-    public bool RemoverUsuario(int id)
+    public async Task RemoverUsuarioAsync(int id)
     {
-        Usuario? usuario = BuscarUsuario(id);
+        Usuario? usuario = await BuscarUsuarioAsync(id);
 
         if (usuario == null)
         {
-            return false;
+            throw new UsuarioNaoEncontrado();
         }
         
-        List<Tarefa> tarefas = _context.Tarefas
+        List<Tarefa> tarefas = await _context.Tarefas
             .Where(t => t.ResponsavelId == id)
-            .ToList();
+            .ToListAsync();
 
         foreach (Tarefa tarefa in tarefas)
         {
@@ -53,7 +53,6 @@ public class UsuarioService
         }
         
         _context.Usuarios.Remove(usuario);
-        _context.SaveChanges();
-        return true;
+        await _context.SaveChangesAsync();
     }
 }

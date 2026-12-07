@@ -9,7 +9,7 @@ namespace PautaKanbanTp5.Pages.Tarefa;
 public class EditarModel : PageModel
 {
     [BindProperty] public InputModel Input { get; set; } = new();
-    public List<Model.Usuario> Usuarios => _usuarioService.ListarUsuarios();
+    public List<Model.Usuario> Usuarios { get; set; } = new();
     private readonly PautaService _pautaService;
     private readonly UsuarioService _usuarioService;
     
@@ -46,9 +46,9 @@ public class EditarModel : PageModel
         public int? ResponsavelId  { get; set; }
     }
     
-    public IActionResult OnGet(int id)
+    public async Task<IActionResult> OnGetAsync(int id)
     {
-        Model.Tarefa? tarefa = _pautaService.BuscarTarefa(id);
+        Model.Tarefa? tarefa = await _pautaService.BuscarTarefaAsync(id);
 
         if (tarefa == null)
         {
@@ -61,19 +61,22 @@ public class EditarModel : PageModel
         Input.PrazoEntrega = tarefa.PrazoEntrega;
         Input.Prioridade = tarefa.Prioridade;
         Input.ResponsavelId = tarefa.ResponsavelId;
+        
+        Usuarios = await _usuarioService.ListarUsuariosAsync();
         return Page();
     }
 
-    public IActionResult OnPost()
+    public async Task<IActionResult> OnPostAsync()
     {
         if (!ModelState.IsValid)
         {
+            Usuarios = await _usuarioService.ListarUsuariosAsync();
             return Page();
         }
 
         try
         {
-            _pautaService.EditarTarefa(
+            await _pautaService.EditarTarefaAsync(
                 Input.Id, Input.Titulo, Input.Cliente,
                 Input.Briefing ?? "", Input.PrazoEntrega,
                 Input.Prioridade, Input.ResponsavelId);
@@ -84,6 +87,7 @@ public class EditarModel : PageModel
         catch (PrazoInvalido ex)
         {
             ModelState.AddModelError("Input.PrazoEntrega", ex.Message);
+            Usuarios = await _usuarioService.ListarUsuariosAsync();
             return Page();
         }
         catch (TarefaNaoEncontrada ex)

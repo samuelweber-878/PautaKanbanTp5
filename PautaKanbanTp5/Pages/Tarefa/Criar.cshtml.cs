@@ -9,7 +9,7 @@ namespace PautaKanbanTp5.Pages.Tarefa;
 public class CriarModel : PageModel
 {
     [BindProperty] public InputModel Input { get; set; } = new();
-    public List<Model.Usuario> Usuarios => _usuarioService.ListarUsuarios();
+    public List<Model.Usuario> Usuarios { get; set; } = new();
     
     private readonly PautaService _pautaService;
     private readonly UsuarioService _usuarioService;
@@ -20,9 +20,9 @@ public class CriarModel : PageModel
         _usuarioService = usuarioService;
     }
     
-    public void OnGet()
+    public async Task OnGetAsync()
     {
-        
+        Usuarios = await _usuarioService.ListarUsuariosAsync();
         Input.PrazoEntrega = DateTime.Now;
     }
     
@@ -51,19 +51,24 @@ public class CriarModel : PageModel
         public int? ResponsavelId  { get; set; }
     }
 
-    public IActionResult OnPost()
+    public async Task<IActionResult> OnPostAsync()
     {
         if (!ModelState.IsValid)
         {
+            Usuarios = await _usuarioService.ListarUsuariosAsync();
             return Page();
         }
-        
-        bool criado = _pautaService.CriarTarefa(
-            Input.Titulo, Input.Cliente, Input.Briefing ?? "", Input.PrazoEntrega, Input.Prioridade, Input.ResponsavelId);
-        
-        if (!criado)
+
+        try
         {
-            ModelState.AddModelError("Input.PrazoEntrega", "O prazo não pode ser anterior à data atual.");
+            await _pautaService.CriarTarefaAsync(
+                Input.Titulo, Input.Cliente, Input.Briefing ?? "", Input.PrazoEntrega, Input.Prioridade,
+                Input.ResponsavelId);
+        }
+        catch (PrazoInvalido ex)
+        {
+            ModelState.AddModelError("Input.PrazoEntrega", ex.Message);
+            Usuarios = await _usuarioService.ListarUsuariosAsync();
             return Page();
         }
 
