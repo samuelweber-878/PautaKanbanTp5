@@ -72,8 +72,6 @@ public class IndexModel : PageModel
         try
         {
             await _pautaService.ExcluirTarefaAsync(id);
-            TempData["Mensagem"] = "Tarefa excluida.";
-            TempData["MensagemTipo"] = "success";
         }
         catch (ErroNegocio ex)
         {

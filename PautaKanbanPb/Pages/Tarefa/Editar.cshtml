@@ -39,7 +39,7 @@
         <span asp-validation-for="Input.Prioridade" class="text-danger"></span>
     </div>
     <div class="mb-3">
-        <th>Responsável</th>
+        <label asp-for="Input.ResponsavelId"></label>
         <select asp-for="Input.ResponsavelId" class="form-select">
             <option value="">Sem responsável</option>
             @foreach (var u in Model.Usuarios)

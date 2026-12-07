@@ -72,8 +72,6 @@ public class CriarModel : PageModel
             return Page();
         }
 
-        TempData["Mensagem"] = "Tarefa criada com sucesso!";
-        TempData["MensagemTipo"] = "success";
         return RedirectToPage("/Index");
     }
 }

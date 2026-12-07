@@ -5,12 +5,6 @@
     ViewData["Title"] = "Detalhes da tarefa";
 }
 
-@if (TempData["Mensagem"] != null)
-{
-    string tipo = TempData["MensagemTipo"]?.ToString() ?? "info";
-    <div class="alert alert-@tipo">@TempData["Mensagem"]</div>
-}
-
 <h2>@Model.Tarefa.Titulo</h2>
 
 <table class="table">

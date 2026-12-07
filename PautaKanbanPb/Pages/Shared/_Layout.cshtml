@@ -33,6 +33,11 @@
 </header>
 <div class="container">
     <main role="main" class="pb-3">
+        @if (TempData["Mensagem"] != null)
+        {
+            string tipo = TempData["MensagemTipo"]?.ToString() ?? "info";
+            <div class="alert alert-@tipo">@TempData["Mensagem"]</div>
+        }
         @RenderBody()
     </main>
 </div>
