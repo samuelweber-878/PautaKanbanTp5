@@ -1,0 +1,75 @@
+@page
+@model PautaKanbanPb.Pages.Tarefa.DetalhesModel
+
+@{
+    ViewData["Title"] = "Detalhes da tarefa";
+}
+
+@if (TempData["Mensagem"] != null)
+{
+    string tipo = TempData["MensagemTipo"]?.ToString() ?? "info";
+    <div class="alert alert-@tipo">@TempData["Mensagem"]</div>
+}
+
+<h2>@Model.Tarefa.Titulo</h2>
+
+<table class="table">
+    <tr>
+        <th>Cliente</th>
+        <td>@Model.Tarefa.Cliente</td>
+    </tr>
+    <tr>
+        <th>Etapa</th>
+        <td>@Model.GerarNomeEtapa(Model.Tarefa.Etapa)</td>
+    </tr>
+    <tr>
+        <th>Prioridade</th>
+        <td>
+            @if (Model.Tarefa.Prioridade.HasValue)
+            {
+                <span class="badge @Model.GerarCorPrioridade(Model.Tarefa.Prioridade.Value)">
+                    @Model.GerarNomePrioridade(Model.Tarefa.Prioridade.Value)
+                </span>
+            }
+            else
+            {
+                <span class="text-muted">Não informada</span>
+            }
+        </td>
+    </tr>
+    <tr>
+        <th>Prazo de entrega</th>
+        <td>@Model.Tarefa.PrazoEntrega.ToString("dd/MM/yyyy") (@Model.Tarefa.GerarTextoPrazo(DateTime.Today))</td>
+    </tr>
+    <tr>
+        <th>Criada em</th>
+        <td>@Model.Tarefa.DataCriacao.ToString("dd/MM/yyyy")</td>
+    </tr>
+    <tr>
+        <th>Responsável</th>
+        <td>
+            @if (Model.Tarefa.Responsavel != null)
+            {
+                @Model.Tarefa.Responsavel.Nome
+            }
+            else
+            {
+                <span class="text-muted">Sem responsável</span>
+            }
+        </td>
+    </tr>
+</table>
+
+<h5>Briefing</h5>
+<div class="briefing mb-3">@Model.Tarefa.Briefing</div>
+
+<a asp-page="/Tarefa/Editar" asp-route-id="@Model.Tarefa.Id" class="btn btn-primary">Editar</a>
+
+<form method="post" asp-page-handler="Excluir" class="d-inline">
+    <input type="hidden" name="id" value="@Model.Tarefa.Id" />
+    <button type="submit" asp-page-handler="Excluir"
+            class="btn btn-secondary btn-danger"
+            onclick="return confirm('Excluir esta tarefa?');">Excluir</button>
+</form>
+
+<a asp-page="/Index" class="btn btn-secondary">Voltar</a>
